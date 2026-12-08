@@ -20,13 +20,16 @@
     <!-- ===== Главный экран ===== -->
     <section id="screen-home" class="screen active">
       <h1>Изучение ПДД</h1>
-      <p class="subtitle">Экзаменационные вопросы ПДД Беларуси. Выберите режим.</p>
+      <p class="subtitle">Экзаменационные вопросы ПДД Беларуси</p>
 
       <div class="home-stats" id="home-stats"></div>
 
-      <div class="mode-list" id="mode-list">
-        <!-- Режимы создаются из JavaScript -->
-      </div>
+      <h2 class="section-title">Быстрый старт</h2>
+      <div class="quick-cards" id="quick-cards"><!-- Карточки создаются из JavaScript --></div>
+
+      <h2 class="section-title">Темы</h2>
+      <input type="search" id="topic-search" class="search-input" placeholder="Поиск темы…" autocomplete="off">
+      <div id="topic-groups"><!-- Группы создаются из JavaScript --></div>
     </section>
 
     <!-- ===== Экран вопроса ===== -->

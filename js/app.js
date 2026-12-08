@@ -8,6 +8,59 @@
 
 const STORAGE_KEY = "pdd-stats";
 
+// ---------- Группировка тем по секциям ----------
+// Порядок и состав секций точно повторяют 7 тем программы автошколы
+// (темы предмета «Правила дорожного движения», как в книге/учебнике).
+// Глава 4 «Пешеходы» пока отсутствует — в источнике 0 вопросов (задача №2).
+const TOPIC_GROUPS = [
+  { name: "Тема 1. Основные понятия и обязанности", topics: [
+    "Глава 1. Общие положения",
+    "Глава 2. Права и обязанности участников дорожного движения",
+    "Глава 3. Права и обязанности водителей",
+    "Глава 5. Обязанности пассажиров",
+    "Глава 6. Права водителей автомобилей специального назначения",
+  ]},
+  { name: "Тема 2. Дорожные знаки и разметка", topics: [
+    "Приложение 2. Дорожные знаки",
+    "Приложение 3. Дорожная разметка",
+  ]},
+  { name: "Тема 3. Перекрёстки и приоритет", topics: [
+    "Глава 7. Сигналы регулировщика и светофоров",
+    "Глава 13. Проезд перекрестков",
+  ]},
+  { name: "Тема 4. Порядок движения и стоянка", topics: [
+    "Глава 8. Применение аварийной сигнализации и знака аварийной остановки",
+    "Глава 9. Маневрирование",
+    "Глава 10. Расположение транспортных средств на проезжей части",
+    "Глава 11. Скорость движения транспортных средств",
+    "Глава 12. Обгон, встречный разъезд",
+    "Глава 19. Остановка и стоянка транспортных средств",
+  ]},
+  { name: "Тема 5. Пешеходы и особые условия", topics: [
+    "Глава 14. Пешеходные переходы и остановочные пункты",
+    "Глава 15. Преимущество маршрутных транспортных средств",
+    "Глава 16. Движение через железнодорожные переезды",
+    "Глава 17. Движение по автомагистралям",
+    "Глава 18. Движение в жилых и пешеходных зонах",
+    "Глава 20. Движение на велосипедах и мопедах",
+    "Глава 21. Движение гужевых транспортных средств и всадников",
+    "Глава 22. Пользование внешними световыми приборами",
+    "Глава 23. Перевозка пассажиров",
+    "Глава 24. Перевозка грузов",
+    "Глава 25. Буксировка механических транспортных средств",
+  ]},
+  { name: "Тема 6. Допуск ТС и неисправности", topics: [
+    "Глава 26. Основные положения о допуске к участию в движении",
+    "Приложение 4. Перечень неисправностей",
+  ]},
+  { name: "Тема 7. Практическое применение ПДД", topics: [
+    "Комплексный тест 1 (главы 1–6)",
+    "Комплексный тест 2 (главы 7–13)",
+    "Комплексный тест 3 (главы 14–19)",
+    "Комплексный тест 4 (главы 20–26)",
+  ]},
+];
+
 // ---------- Состояние ----------
 let state = {
   questions: [],      // вопросы текущего режима (перемешаны)
@@ -89,29 +142,88 @@ function renderHome() {
     </div>
   `;
 
-  // Список режимов: «Все вопросы» + по темам + «Только ошибки»
-  const modes = [{ name: "Все вопросы", questions: QUESTIONS }];
-
-  for (const topic of TOPICS) {
-    const qs = QUESTIONS.filter((q) => q.topic === topic);
-    if (qs.length > 0) modes.push({ name: topic, questions: qs });
-  }
-
+  // Быстрый старт: «Все вопросы» + «Работа над ошибками»
   const wrongQuestions = QUESTIONS.filter((q) =>
     (stats.wrongIds || []).includes(q.id)
   );
+
+  const quick = $("quick-cards");
+  quick.innerHTML = "";
+  addQuickCard("Все вопросы", QUESTIONS.length, () =>
+    startQuiz("Все вопросы", QUESTIONS)
+  );
+  addQuickCard("Экзамен", 10, () =>
+    startQuiz("Экзамен", shuffle(QUESTIONS).slice(0, 10))
+  );
   if (wrongQuestions.length > 0) {
-    modes.push({ name: "Работа над ошибками", questions: wrongQuestions });
+    addQuickCard("Работа над ошибками", wrongQuestions.length, () =>
+      startQuiz("Работа над ошибками", wrongQuestions)
+    );
   }
 
-  const list = $("mode-list");
-  list.innerHTML = "";
-  for (const mode of modes) {
-    const btn = document.createElement("button");
-    btn.className = "mode-btn";
-    btn.innerHTML = `<span>${mode.name}</span><span class="mode-count">${mode.questions.length} вопросов</span>`;
-    btn.addEventListener("click", () => startQuiz(mode.name, mode.questions));
-    list.appendChild(btn);
+  // Темы по секциям + поиск
+  renderTopicGroups("");
+  const search = $("topic-search");
+  search.value = "";
+  search.oninput = () => renderTopicGroups(search.value.trim().toLowerCase());
+}
+
+function addQuickCard(title, count, onClick) {
+  const card = document.createElement("button");
+  card.className = "quick-card";
+  card.innerHTML = `
+    <span class="quick-title">${title}</span>
+    <span class="quick-count">${count} вопросов</span>
+  `;
+  card.addEventListener("click", onClick);
+  $("quick-cards").appendChild(card);
+}
+
+// Рендер сворачиваемых секций тем. filter — подстрока поиска (в нижнем регистре).
+function renderTopicGroups(filter) {
+  const box = $("topic-groups");
+  box.innerHTML = "";
+
+  for (const group of TOPIC_GROUPS) {
+    const topics = filter
+      ? group.topics.filter((t) => t.toLowerCase().includes(filter))
+      : group.topics;
+    if (topics.length === 0) continue;
+
+    const totalQ = topics.reduce(
+      (sum, t) => sum + QUESTIONS.filter((q) => q.topic === t).length,
+      0
+    );
+
+    const sec = document.createElement("div");
+    sec.className = "topic-group" + (filter ? " open" : "");
+
+    const header = document.createElement("button");
+    header.className = "group-header";
+    header.innerHTML = `
+      <span class="group-name">${group.name}</span>
+      <span class="group-meta">
+        <span class="mode-count">${totalQ} вопр.</span>
+        <span class="group-chevron">▾</span>
+      </span>
+    `;
+    header.addEventListener("click", () => sec.classList.toggle("open"));
+
+    const body = document.createElement("div");
+    body.className = "group-body";
+    for (const topic of topics) {
+      const qs = QUESTIONS.filter((q) => q.topic === topic);
+      if (qs.length === 0) continue;
+      const btn = document.createElement("button");
+      btn.className = "mode-btn";
+      btn.innerHTML = `<span>${topic}</span><span class="mode-count">${qs.length} вопросов</span>`;
+      btn.addEventListener("click", () => startQuiz(topic, qs));
+      body.appendChild(btn);
+    }
+
+    sec.appendChild(header);
+    sec.appendChild(body);
+    box.appendChild(sec);
   }
 }
 
