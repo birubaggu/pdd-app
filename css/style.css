@@ -1,0 +1,251 @@
+/* ===== Общие настройки ===== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  min-height: 100vh;
+}
+
+.app {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+/* ===== Экраны ===== */
+.screen { display: none; }
+.screen.active { display: block; }
+
+h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #666;
+  margin-bottom: 24px;
+}
+
+/* ===== Главный экран ===== */
+.home-stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  flex: 1;
+  min-width: 120px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+.stat-card .stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #2563eb;
+}
+
+.stat-card .stat-label {
+  font-size: 13px;
+  color: #666;
+  margin-top: 4px;
+}
+
+.mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mode-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, transform 0.1s;
+  text-align: left;
+  width: 100%;
+}
+
+.mode-btn:hover {
+  border-color: #2563eb;
+  transform: translateY(-1px);
+}
+
+.mode-btn .mode-count {
+  color: #888;
+  font-size: 14px;
+}
+
+/* ===== Кнопки ===== */
+.btn {
+  background: #fff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.btn:hover { background: #f1f5f9; }
+
+.btn-primary {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #fff;
+}
+
+.btn-primary:hover { background: #1d4ed8; }
+
+.btn-back {
+  border: none;
+  background: none;
+  color: #2563eb;
+  font-size: 15px;
+  padding: 8px 4px;
+}
+
+/* ===== Экран вопроса ===== */
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.progress-text {
+  color: #666;
+  font-size: 14px;
+}
+
+.progress-bar {
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 3px;
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: #2563eb;
+  border-radius: 3px;
+  transition: width 0.25s;
+}
+
+.topic-badge {
+  display: inline-block;
+  background: #dbeafe;
+  color: #1e40af;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.question-text {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.45;
+  margin-bottom: 16px;
+}
+
+.question-image img {
+  max-width: 100%;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.answer-btn {
+  background: #fff;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 18px;
+  font-size: 16px;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  width: 100%;
+}
+
+.answer-btn:hover:not(:disabled) { border-color: #93c5fd; }
+
+.answer-btn.correct {
+  border-color: #16a34a;
+  background: #f0fdf4;
+}
+
+.answer-btn.wrong {
+  border-color: #dc2626;
+  background: #fef2f2;
+}
+
+.answer-btn:disabled { cursor: default; }
+
+.feedback {
+  border-radius: 12px;
+  padding: 0 18px;
+  margin-bottom: 16px;
+  font-size: 15px;
+  line-height: 1.5;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.25s, padding 0.25s;
+}
+
+.feedback.show {
+  max-height: 400px;
+  padding: 14px 18px;
+}
+
+.feedback.ok { background: #f0fdf4; color: #14532d; }
+.feedback.bad { background: #fef2f2; color: #7f1d1d; }
+
+.hidden { display: none !important; }
+
+/* ===== Экран результатов ===== */
+.result-score {
+  font-size: 40px;
+  font-weight: 700;
+  color: #2563eb;
+  margin: 16px 0;
+}
+
+.result-details {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.result-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}

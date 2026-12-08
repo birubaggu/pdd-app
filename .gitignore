@@ -1,0 +1,7 @@
+﻿# временные файлы и большие исходники не коммитим
+_source_chapters.json
+_source_questions.json
+data/questions_full.json
+data/questions_full.jsonl
+data/questions_clean.json
+data/question_slugs.json
